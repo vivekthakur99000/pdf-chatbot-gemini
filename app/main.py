@@ -1,22 +1,37 @@
-import logging
-
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from app.config import settings
 
-logging.basicConfig(level=logging.INFO,
-                    format="%(asctime)s %(levelname)s %(name)s: %(message)s")
-
-app = FastAPI(title=settings.app_name)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.cors_origins,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(title=settings.app_name, debug=settings.debug)
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+@app.get("/")
+def home():
+    return {"message": "Hello from FastAPI"}
+
+
+@app.get("/config-check")
+def config_check():
+    # Never return secret_key! Only safe values.
+    return {
+        "app_name": settings.app_name,
+        "debug": settings.debug,
+        "db_is_sqlite": settings.database_url.startswith("sqlite"),
+    }
+
+
+@app.get("/hello/{name}")
+def hello(name: str, shout: bool = False):
+    greeting = f"Hello, {name}"
+    return {"greeting": greeting.upper() if shout else greeting}
+
+
+class NoteIn(BaseModel):
+    title: str
+    content: str = ""
+
+
+@app.post("/notes", status_code=201)
+def create_note(note: NoteIn):
+    return {"received": note.title, "length": len(note.content)}
