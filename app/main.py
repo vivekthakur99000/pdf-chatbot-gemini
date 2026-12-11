@@ -1,5 +1,9 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from pydantic import BaseModel
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.database import get_db
 
 from app.config import settings
 
@@ -21,17 +25,6 @@ def config_check():
     }
 
 
-@app.get("/hello/{name}")
-def hello(name: str, shout: bool = False):
-    greeting = f"Hello, {name}"
-    return {"greeting": greeting.upper() if shout else greeting}
-
-
-class NoteIn(BaseModel):
-    title: str
-    content: str = ""
-
-
-@app.post("/notes", status_code=201)
-def create_note(note: NoteIn):
-    return {"received": note.title, "length": len(note.content)}
+@app.get("/db-check")
+def db_check(db: Session = Depends(get_db)):
+    return {"db": db.execute(text("SELECT 1")).scalar()}
