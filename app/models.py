@@ -24,6 +24,7 @@ class User(Base):
     hashed_password: Mapped[str] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow)
+    nickname: Mapped[str | None] = mapped_column(String(50), nullable=True)
     documents: Mapped[list["Document"]] = relationship(
         back_populates="owner", cascade="all, delete-orphan"
     )
